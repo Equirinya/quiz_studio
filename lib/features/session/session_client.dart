@@ -71,8 +71,9 @@ class SessionClient implements CommandSink {
       cloudBackground: repo.watchBackground(sessionId),
       cloudPictures: repo.watchPictures(sessionId),
       cloudSend: (command) => repo.sendCommand(sessionId, command, role: role, teamId: teamId),
-      cloudReadState: role == Role.player ? null : () => repo.readState(sessionId),
-      cloudReadView: role == Role.player ? () => repo.readPublicState(sessionId, teamId: teamId) : null,
+      // Off while [readPastListeners] is.
+      cloudReadState: !readPastListeners || role == Role.player ? null : () => repo.readState(sessionId),
+      cloudReadView: readPastListeners && role == Role.player ? () => repo.readPublicState(sessionId, teamId: teamId) : null,
       onSendError: onSendError,
       discover: () => discoverPresenter(sessionId),
     );

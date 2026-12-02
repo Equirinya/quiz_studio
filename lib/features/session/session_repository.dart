@@ -455,6 +455,13 @@ class RemoteCommandSink implements CommandSink {
   }
 }
 
+/// Off for now: the safety reads past Firestore's listeners, which cost a
+/// read every few seconds per device. On, the presenter reads its command
+/// inbox every [FirestoreHostLink.inboxCheckEvery] and every device reads its
+/// screen every [SessionClient.refreshEvery], so a change a listener missed
+/// arrives anyway. The writes' retries do not depend on this.
+const bool readPastListeners = false;
+
 /// Connects a [SessionHost] on the presenting device to Firestore: commands
 /// from other devices come in through the inbox, every new state goes out to
 /// the session document and its public view.
@@ -572,7 +579,7 @@ class FirestoreHostLink {
         _take(change.doc, apply: !drop);
       }
     });
-    _inboxCheck = Timer.periodic(inboxCheckEvery, (_) => _checkInbox());
+    if (readPastListeners) _inboxCheck = Timer.periodic(inboxCheckEvery, (_) => _checkInbox());
   }
 
   /// Applies a command from the inbox once, and deletes it.
