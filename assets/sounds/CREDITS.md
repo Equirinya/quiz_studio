@@ -23,7 +23,8 @@ Synthesised by `tool/sounds/make_effects.js`, `tool/sounds/make_effects2.js`,
 
 Made in FL Studio (2024–2025):
 
-- `music/quiz_theme.mp3`, `music/chill.mp3`, `music/thrilling.mp3`
+- `music/quiz_theme.mp3`, `music/chill.mp3`, `music/thrilling.mp3` (not in
+  the app for now, nor in git)
 - `effects/right_answer/right_answer.mp3`, `effects/fanfare/fanfare.mp3`
 - `buzzers/power.mp3`, `buzzers/light.mp3`
 

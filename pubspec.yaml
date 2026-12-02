@@ -119,7 +119,9 @@ flutter:
     - assets/icon/
     - assets/cards/
     - assets/cards/de/
-    - assets/sounds/music/
+    # Nikita Zaloga's music, out of the app for now (see builtinMusic in
+    # lib/game/content.dart); the folder is in .gitignore.
+    # - assets/sounds/music/
     - assets/sounds/effects/
     - assets/sounds/effects/announcer/
     - assets/sounds/effects/applause/

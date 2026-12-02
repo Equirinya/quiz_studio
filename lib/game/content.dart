@@ -103,17 +103,24 @@ const List<BuiltinSound> builtinBuzzers = [
 ];
 
 /// Music that comes with the app, played for a slot the game has no music for.
+///
+/// None for now: Nikita Zaloga's three tracks are out of the app and of git
+/// (assets/sounds/music/ is in .gitignore; the files stay on Jacob's
+/// machine). To bring them back: take the lines below out of their
+/// comments, `assets/sounds/music/` back into pubspec.yaml's assets, and the
+/// folder out of .gitignore.
 const Map<String, String> builtinMusic = {
-  musicBackground: 'sounds/music/quiz_theme.mp3',
-  musicCalm: 'sounds/music/chill.mp3',
-  musicExciting: 'sounds/music/thrilling.mp3',
+  // musicBackground: 'sounds/music/quiz_theme.mp3',
+  // musicCalm: 'sounds/music/chill.mp3',
+  // musicExciting: 'sounds/music/thrilling.mp3',
 };
 
-/// The same tracks, to choose for any slot (`builtin:music/<id>`).
+/// The same tracks, to choose for any slot (`builtin:music/<id>`). A game
+/// that chose one of them plays nothing there while they are out.
 const List<BuiltinSound> builtinMusicTracks = [
-  BuiltinSound('music/quiz_theme', "Quiz theme", 'sounds/music/quiz_theme.mp3'),
-  BuiltinSound('music/chill', "Chill", 'sounds/music/chill.mp3'),
-  BuiltinSound('music/thrilling', "Thrilling", 'sounds/music/thrilling.mp3'),
+  // BuiltinSound('music/quiz_theme', "Quiz theme", 'sounds/music/quiz_theme.mp3'),
+  // BuiltinSound('music/chill', "Chill", 'sounds/music/chill.mp3'),
+  // BuiltinSound('music/thrilling', "Thrilling", 'sounds/music/thrilling.mp3'),
 ];
 
 BuiltinSound? builtinMusicTrack(String? key) => builtinMusicTracks.where((track) => track.key == key || track.id == key).firstOrNull;

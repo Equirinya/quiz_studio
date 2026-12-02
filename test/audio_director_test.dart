@@ -105,14 +105,14 @@ void main() {
   });
 
   test('the podium plays the game\'s podium music instead of the board music, and only that', () {
-    host.setGame(fixtureGame(extra: const {'musicPodium': 'podium.mp3'}));
+    host.setGame(fixtureGame(extra: const {'musicPodium': 'podium.mp3', 'musicCalm': 'calm.mp3'}));
     host.dispatch(const SetMusic(musicBackground));
     expect(backend.log.last, 'music /game/bg.mp3');
     host.dispatch(const SelectGroup(podiumBoardId));
     expect(backend.log.last, 'music /game/podium.mp3');
     // Calm or thrilling music picked by hand stays.
     host.dispatch(const SetMusic(musicCalm));
-    expect(backend.log.last, 'music asset:sounds/music/chill.mp3');
+    expect(backend.log.last, 'music /game/calm.mp3');
     host.dispatch(const SetMusic(musicBackground));
     expect(backend.log.last, 'music /game/podium.mp3');
     // Back on a board, the board music again.
@@ -202,9 +202,9 @@ void main() {
     }
   });
 
-  test('a slot the game has no music for plays the music that comes with the app', () {
+  test('a slot the game has no music for plays nothing while no music comes with the app', () {
     host.dispatch(const SetMusic(musicCalm));
-    expect(backend.log, ['music asset:sounds/music/chill.mp3']);
+    expect(backend.log, isEmpty, reason: 'silence is what was playing already');
   });
 
   test('the question sound plays, pauses on a buzz, resumes after a wrong answer, stops on close', () {

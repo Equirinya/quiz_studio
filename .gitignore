@@ -303,6 +303,10 @@ GoogleService-Info.plist
 # web/ is the web app for teams' devices (lib/main_web.dart), published to
 # GitHub Pages under /app/ by .github/workflows/pages.yml.
 
+# Nikita Zaloga's music: kept on this machine only, out of the app and of
+# git (and its history) for now; see builtinMusic in lib/game/content.dart.
+/assets/sounds/music/
+
 # Golden-test diffs written when a screenshot test fails
 /tool/failures/
 tool/screenshots_de/
