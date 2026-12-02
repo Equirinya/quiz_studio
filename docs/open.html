@@ -151,11 +151,15 @@
       document.getElementById('openApp').setAttribute('href', appUrl);
 
       // A team's code also works in the web app, without installing anything
-      // (e.g. on an iPad, to draw with the pencil).
+      // (e.g. on an iPad, to draw with the pencil); offered only while the
+      // web app is published (WEB_APP_ENABLED in .github/workflows/pages.yml).
       if (/^session\/[^\/]+\/player\//.test(path)) {
-        var web = document.getElementById('openWeb');
-        web.setAttribute('href', './app/?join=' + encodeURIComponent(path));
-        web.style.display = 'block';
+        fetch('./app/manifest.json', { method: 'HEAD', cache: 'no-store' }).then(function (response) {
+          if (!response.ok) return;
+          var web = document.getElementById('openWeb');
+          web.setAttribute('href', './app/?join=' + encodeURIComponent(path));
+          web.style.display = 'block';
+        }).catch(function () {});
       }
 
       // Try to open the app right away.

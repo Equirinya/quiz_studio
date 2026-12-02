@@ -21,6 +21,12 @@ on:
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
+# The web app for teams' devices: "true" builds it into app/, "false" leaves
+# it out (the invite page then offers no "Play in the browser" either, as it
+# only shows that button when app/ is there). Off for now.
+env:
+  WEB_APP_ENABLED: 'false'
+
 permissions:
   contents: read
   pages: write
@@ -56,6 +62,7 @@ jobs:
         run: sudo chown -R "$(id -u):$(id -g)" _site
 
       - name: Set up Flutter SDK
+        if: env.WEB_APP_ENABLED == 'true'
         uses: flutter-actions/setup-flutter@v4
         env:
           FLUTTER_VERSION: ${{ vars.FLUTTER_VERSION }}
@@ -64,6 +71,7 @@ jobs:
           version: ${{ env.FLUTTER_VERSION }}
 
       - name: Build the web app for teams' devices
+        if: env.WEB_APP_ENABLED == 'true'
         run: |
           flutter pub get
           flutter build web --release -t lib/main_web.dart --base-href /${{ github.event.repository.name }}/app/
