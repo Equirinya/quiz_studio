@@ -946,7 +946,7 @@ Reduction _reduce(SessionState s, Command command, GameContent? game, {int? now,
       final revealed = s.copyWith(answerRound: _reveal(round, show ? [...round.revealed, teamId] : ([...round.revealed]..remove(teamId))));
       return _ok(
         // Rated already: its points go up as it comes up.
-        show && question != null ? _giveTeam(revealed, question, teamId) : revealed,
+        show && question != null ? _giveShown(revealed, question, [teamId]) : revealed,
         [if (show) ?_verdictSound(s, teamId)],
       );
 
@@ -955,7 +955,7 @@ Reduction _reduce(SessionState s, Command command, GameContent? game, {int? now,
       final next = s.roundTeams.where((team) => round != null && !round.revealed.contains(team.id)).firstOrNull;
       if (round == null || next == null) return _no(s);
       final revealed = s.copyWith(answerRound: _reveal(round, [...round.revealed, next.id]));
-      return _ok(question == null ? revealed : _giveTeam(revealed, question, next.id), [?_verdictSound(s, next.id)]);
+      return _ok(question == null ? revealed : _giveShown(revealed, question, [next.id]), [?_verdictSound(s, next.id)]);
 
     case RevealAnswers():
       final round = s.answerRound;
@@ -965,11 +965,7 @@ Reduction _reduce(SessionState s, Command command, GameContent? game, {int? now,
           if (!round.revealed.contains(team.id)) team.id,
       ];
       var revealed = s.copyWith(answerRound: _reveal(round, [...round.revealed, ...newly]));
-      if (question != null) {
-        for (final teamId in newly) {
-          revealed = _giveTeam(revealed, question, teamId);
-        }
-      }
+      if (question != null) revealed = _giveShown(revealed, question, newly);
       return _ok(revealed);
 
     case RateAnswer(:final teamId, :final correct):
@@ -980,9 +976,10 @@ Reduction _reduce(SessionState s, Command command, GameContent? game, {int? now,
       // shown, it sounds as it comes up (see [_verdictSound]).
       final onScreen = s.answerRound?.revealed.contains(teamId) ?? false;
       final rated = s.copyWith(results: results);
-      // On the big screen: its points go up at once.
+      // On the big screen: its points go up at once. By order or by speed
+      // this rating can also complete the others' (see [_giveShown]).
       return _ok(
-        onScreen ? _giveTeam(rated, question, teamId) : rated,
+        onScreen || question.ranked ? _giveShown(rated, question, [if (onScreen) teamId]) : rated,
         [if (correct != null && onScreen) SoundEffect(correct ? effectAnswerCorrect : effectAnswerWrong)],
       );
 
@@ -991,7 +988,7 @@ Reduction _reduce(SessionState s, Command command, GameContent? game, {int? now,
       if (s.results.points[teamId] == points && s.results.verdicts[teamId] == points > 0) return _no(s);
       final awarded = s.copyWith(results: s.results.rated(teamId, points > 0, points: points));
       final shown = s.answerRound?.revealed.contains(teamId) ?? false;
-      return _ok(shown ? _giveTeam(awarded, question, teamId) : awarded);
+      return _ok(shown || question.ranked ? _giveShown(awarded, question, [if (shown) teamId]) : awarded);
 
     case PlaceTeam(:final teamId):
       if (question == null || !question.ranked || s.team(teamId) == null) return _no(s);
@@ -1185,6 +1182,35 @@ SessionState _give(SessionState s, Question question) {
 /// rated so far: what it is due less what it was given (a rating taken back
 /// takes them back). For an answer rated on the big screen, or shown once
 /// rated. A Fragenhagel scores item by item as it moves on instead.
+/// The points of the answers on the big screen, given as they come up or are
+/// rated. By order or by speed a team's points hang on the others' ratings
+/// (who else is right, and who was faster): there they wait until every
+/// answer sent in is rated, and then the answers on screen get theirs
+/// together. Given one by one, a right answer rated before a faster one got
+/// the full points and lost part of them again, as minus points.
+///
+/// [teams] are the ones just shown or rated on screen; every other way of
+/// scoring gives just those, as before.
+SessionState _giveShown(SessionState s, Question question, List<String> teams) {
+  final round = s.answerRound;
+  final ranked = question.ranked && round != null;
+  if (ranked && !_everyAnswerRated(s)) return s;
+  var given = s;
+  for (final teamId in ranked ? round.revealed : teams) {
+    given = _giveTeam(given, question, teamId);
+  }
+  return given;
+}
+
+/// Whether every team that sent an answer in this round has been rated.
+bool _everyAnswerRated(SessionState s) {
+  final round = s.answerRound!;
+  final results = s.results;
+  return s.roundTeams.every(
+    (team) => (round.answers[team.id]?.isEmpty ?? true) || results.verdicts.containsKey(team.id) || results.points.containsKey(team.id),
+  );
+}
+
 SessionState _giveTeam(SessionState s, Question question, String teamId) {
   if (question.type == QuestionType.rapidFire) return s;
   final due = pointsDue(s, question, teamId);

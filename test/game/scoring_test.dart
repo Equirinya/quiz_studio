@@ -205,6 +205,47 @@ void main() {
       expect(pointsDue(s, question, 'green'), -50);
     });
 
+    test('by time, shown and rated one by one: no right answer ever loses points', () {
+      // Blue was fastest, red slower; the slower one comes up first.
+      var s = play(const [OpenQuestion(byTimeRound)], now: 0);
+      s = play(const [SubmitAnswer('blue', PlayerAnswer(text: 'Yesterday')), LockAnswer('blue')], from: s, now: 10000);
+      s = play(const [SubmitAnswer('red', PlayerAnswer(text: 'Yesterday')), LockAnswer('red')], from: s, now: 20000);
+      s = play(const [LockAnswers()], from: s, now: 30000);
+      final question = scoringGame().question(byTimeRound)!;
+      int points(String id) => s.team(id)!.points;
+      s = play(const [RevealAnswer('red'), RateAnswer('red', correct: true)], from: s);
+      // Its share hangs on blue, not rated yet: nothing goes up yet.
+      expect((points('red'), points('blue')), (0, 0));
+      s = play(const [RevealAnswer('blue'), RateAnswer('blue', correct: true)], from: s);
+      // Everyone rated: both at once, each as it should end.
+      expect((points('red'), points('blue')), (300, 600));
+      expect(pointsToGive(s, question), isEmpty, reason: 'nothing left to correct');
+      expect([for (final change in s.scoreLog) change.delta].where((delta) => delta < 0), isEmpty);
+      // Closing changes nothing more.
+      s = play(const [CloseQuestion()], from: s);
+      expect((points('red'), points('blue')), (300, 600));
+    });
+
+    test('by time: rated before shown, each comes up with its final points', () {
+      var s = play(const [OpenQuestion(byTimeRound)], now: 0);
+      s = play(const [SubmitAnswer('blue', PlayerAnswer(text: 'Yesterday')), LockAnswer('blue')], from: s, now: 10000);
+      s = play(const [SubmitAnswer('red', PlayerAnswer(text: 'Yesterday')), LockAnswer('red')], from: s, now: 20000);
+      s = play(const [LockAnswers(), RateAnswer('red', correct: true), RateAnswer('blue', correct: true)], from: s, now: 30000);
+      s = play(const [RevealAnswer('red')], from: s);
+      expect(s.team('red')!.points, 300);
+      s = play(const [RevealAnswer('blue')], from: s);
+      expect(s.team('blue')!.points, 600);
+      expect([for (final change in s.scoreLog) change.delta].where((delta) => delta < 0), isEmpty);
+    });
+
+    test('by order the same: a team that sent nothing does not hold the others back', () {
+      var s = play(const [OpenQuestion(byTimeRound)], now: 0);
+      s = play(const [SubmitAnswer('red', PlayerAnswer(text: 'Yesterday')), LockAnswer('red')], from: s, now: 5000);
+      s = play(const [LockAnswers(), RevealAnswer('red'), RateAnswer('red', correct: true)], from: s, now: 30000);
+      // Blue and green sent nothing: red is the only answer, rated.
+      expect(s.team('red')!.points, 600);
+    });
+
     test('by time needs the times: put in order by hand, the places count', () {
       final question = scoringGame().question(byTimeRound)!;
       final s = play(const [OpenQuestion(byTimeRound), PlaceTeam('green'), PlaceTeam('red')], now: 0);
