@@ -23,9 +23,9 @@ on:
 
 # The web app for teams' devices: "true" builds it into app/, "false" leaves
 # it out (the invite page then offers no "Play in the browser" either, as it
-# only shows that button when app/ is there). Off for now.
+# only shows that button when app/ is there). On.
 env:
-  WEB_APP_ENABLED: 'false'
+  WEB_APP_ENABLED: 'true'
 
 permissions:
   contents: read
